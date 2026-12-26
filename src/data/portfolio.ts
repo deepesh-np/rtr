@@ -67,7 +67,7 @@ export interface AchievementItem {
 
 export const PROFILE = {
   brand: 'deepesh.dev',
-  displayName: 'Deepesh N P',
+  displayName: 'Deepesh Narayan Prasad',
   fullName: 'Deepesh Narayan Prasad',
   designation: 'Full-Stack & Distributed Systems Engineer',
   shortRole: 'Full-Stack Engineer · MERN & AI/ML',
@@ -469,6 +469,12 @@ export const ACHIEVEMENTS: AchievementItem[] = [
     detail: 'CopyForge — AI E-Commerce Copy Generation Platform (Rank 1 out of 500+ teams across India).',
     url: 'https://www.linkedin.com/posts/deepesh-np_ibmthinkfest2026-hackathonwinner-generativeai-activity-7443720348266647552-vnrB',
     urlLabel: 'View post',
+  },
+  {
+    id: 'sih-2026-internal',
+    title: 'SIH 2026 Internal Hackathon — 1st Place',
+    tag: '1st Place · Internal Hackathon',
+    detail: 'Secured 1st Place in the Smart India Hackathon (SIH) 2026 Internal Hackathon.',
   },
   {
     id: 'hackhorizon',

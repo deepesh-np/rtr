@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { MessageSquare, RotateCcw, Send, Sparkles, Trash2, X } from 'lucide-react';
+import { MessageSquare, Send, Sparkles, Trash2, X } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
+import { answerPortfolioQuestion } from '../utils/localAssistant';
 import type { ChatTurn } from '../utils/portfolioLogic';
 
 const STARTER_PROMPTS = [
   'Why hire Deepesh?',
+  'SIH 2026 win',
   'Tell me about CopyForge',
   'Tata Steel internship',
   'Tech stack & DSA',
@@ -13,18 +15,39 @@ const STARTER_PROMPTS = [
 
 const INITIAL_MESSAGE: ChatTurn = {
   role: 'assistant',
-  content: `Hi! I'm Deepesh's Portfolio Assistant. Ask me about his internships at Tata Steel and CodeCarrot, hackathon wins like IBM ThinkFest, projects, tech stack, or how to get in touch.`,
+  content: `Hi! I'm Deepesh Narayan Prasad's Portfolio Assistant. Ask me about his internships at Tata Steel and CodeCarrot, 1st-place wins at IBM ThinkFest & SIH 2026 Internal, projects, tech stack, or contact details.`,
 };
 
-export function ChatAssistant() {
-  const [open, setOpen] = useState(false);
+interface ChatAssistantProps {
+  open?: boolean;
+  onOpenChange?: (next: boolean) => void;
+}
+
+export function ChatAssistant({ open: controlledOpen, onOpenChange }: ChatAssistantProps = {}) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = (next: boolean | ((prev: boolean) => boolean)) => {
+    const resolved = typeof next === 'function' ? next(open) : next;
+    if (onOpenChange) {
+      onOpenChange(resolved);
+    } else {
+      setInternalOpen(resolved);
+    }
+  };
   const [messages, setMessages] = useState<ChatTurn[]>([INITIAL_MESSAGE]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [lastFailedPrompt, setLastFailedPrompt] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const replyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (replyTimerRef.current !== null) {
+        window.clearTimeout(replyTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (open) {
@@ -43,62 +66,34 @@ export function ChatAssistant() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open]);
 
-  const sendMessage = async (rawText: string, appendUserTurn = true) => {
+  const sendMessage = (rawText: string) => {
     const text = rawText.trim();
     if (!text || loading) return;
 
-    setError(null);
-    setLastFailedPrompt(null);
-
-    const nextMessages = appendUserTurn
-      ? [...messages, { role: 'user' as const, content: text }]
-      : messages;
-
-    if (appendUserTurn) {
-      setMessages(nextMessages);
-      setInput('');
-    }
-
+    setMessages((prev) => [...prev, { role: 'user', content: text }]);
+    setInput('');
     setLoading(true);
-    try {
-      const apiHistory = nextMessages.filter(
-        (m, idx) => !(idx === 0 && m.role === 'assistant')
-      );
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: apiHistory }),
-      });
 
-      const data = (await response.json().catch(() => ({}))) as {
-        reply?: string;
-        error?: string;
-      };
-
-      if (!response.ok || !data.reply) {
-        setError(data.error || 'Unable to get a response right now. Please try again.');
-        setLastFailedPrompt(text);
-        return;
-      }
-
-      setMessages((prev) => [...prev, { role: 'assistant', content: data.reply! }]);
-    } catch {
-      setError('Network error reaching the assistant server. Please try again.');
-      setLastFailedPrompt(text);
-    } finally {
+    const reply = answerPortfolioQuestion(text);
+    replyTimerRef.current = window.setTimeout(() => {
+      setMessages((prev) => [...prev, { role: 'assistant', content: reply }]);
       setLoading(false);
-    }
+      replyTimerRef.current = null;
+    }, 180);
   };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    void sendMessage(input, true);
+    sendMessage(input);
   };
 
   const handleClear = () => {
+    if (replyTimerRef.current !== null) {
+      window.clearTimeout(replyTimerRef.current);
+      replyTimerRef.current = null;
+    }
+    setLoading(false);
     setMessages([INITIAL_MESSAGE]);
-    setError(null);
-    setLastFailedPrompt(null);
     setInput('');
   };
 
@@ -186,7 +181,7 @@ export function ChatAssistant() {
                       <button
                         key={prompt}
                         type="button"
-                        onClick={() => void sendMessage(prompt, true)}
+                        onClick={() => sendMessage(prompt)}
                         data-cursor="button"
                         className="rounded-[6px] border border-[#cbd5e1] bg-white px-2.5 py-1.5 text-left text-xs font-medium text-[#0f172a] hover:border-[#2563eb] hover:text-[#2563eb] transition-colors"
                       >
@@ -205,25 +200,6 @@ export function ChatAssistant() {
                     <span className="h-1.5 w-1.5 rounded-full bg-[#2563eb] animate-pulse [animation-delay:240ms]" />
                     <span className="ml-1">Thinking…</span>
                   </div>
-                </div>
-              )}
-
-              {error && (
-                <div
-                  role="alert"
-                  className="rounded-[8px] border border-[#fecaca] bg-[#fef2f2] px-3 py-2.5 text-xs text-[#991b1b]"
-                >
-                  <p>{error}</p>
-                  {lastFailedPrompt && (
-                    <button
-                      type="button"
-                      onClick={() => void sendMessage(lastFailedPrompt, false)}
-                      className="mt-2 inline-flex items-center gap-1 font-semibold text-[#b91c1c] hover:underline"
-                    >
-                      <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                      <span>Retry</span>
-                    </button>
-                  )}
                 </div>
               )}
 
@@ -271,14 +247,15 @@ export function ChatAssistant() {
         aria-controls="portfolio-chat-panel"
         aria-label={open ? 'Close Portfolio Assistant chat' : 'Open Portfolio Assistant chat'}
         data-cursor="button"
-        className="btn-studio-primary inline-flex items-center gap-2.5 px-4 py-3 text-sm font-semibold shadow-[0_14px_30px_-10px_rgba(37,99,235,0.55)]"
+        className="btn-studio-primary inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold shadow-[0_14px_30px_-10px_rgba(37,99,235,0.55)] sm:gap-2.5 sm:px-4 sm:py-3 sm:text-sm"
       >
         {open ? (
           <X className="h-4 w-4" aria-hidden="true" />
         ) : (
           <MessageSquare className="h-4 w-4" aria-hidden="true" />
         )}
-        <span>{open ? 'Close Chat' : 'Portfolio Chat'}</span>
+        <span className="sm:hidden">{open ? 'Close' : 'Chat'}</span>
+        <span className="hidden sm:inline">{open ? 'Close Chat' : 'Portfolio Chat'}</span>
       </button>
     </div>
   );

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion, MotionConfig } from 'framer-motion';
 import {
   ArrowRight,
@@ -7,8 +7,10 @@ import {
   Award,
   BrainCircuit,
   Briefcase,
+  Check,
   Cloud,
   Code2,
+  Copy,
   Cpu,
   Database,
   Github,
@@ -16,6 +18,7 @@ import {
   Layers,
   Linkedin,
   Terminal,
+  Trophy,
 } from 'lucide-react';
 import {
   ABOUT_HIGHLIGHTS,
@@ -31,8 +34,10 @@ import {
   type ProjectItem,
   type SkillGroup,
 } from './data/portfolio';
+import { copyTextSafe } from './utils/clipboard';
 import { filterProjects } from './utils/portfolioLogic';
 import { ChatAssistant } from './components/ChatAssistant';
+import { CommandPalette } from './components/CommandPalette';
 import { ContactSection } from './components/ContactSection';
 import { CustomCursor } from './components/CustomCursor';
 import { CyberScene } from './components/CyberScene';
@@ -52,6 +57,7 @@ const SKILL_ICON_MAP: Record<SkillGroup['id'], typeof Code2> = {
 
 const MARQUEE_ITEMS = [
   'IBM ThinkFest 2026 Winner',
+  'SIH 2026 Internal 1st Place',
   'Tata Steel Intern',
   '400+ LeetCode Java',
   'React & Next.js',
@@ -76,11 +82,42 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>('All');
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
   const [aboutImgFailed, setAboutImgFailed] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [heroEmailCopied, setHeroEmailCopied] = useState(false);
 
   const visibleProjects = useMemo(
     () => filterProjects(PROJECTS, selectedCategory),
     [selectedCategory]
   );
+
+  const topWins = useMemo(
+    () => ACHIEVEMENTS.filter((a) => a.id === 'ibm-thinkfest-win' || a.id === 'sih-2026-internal'),
+    []
+  );
+  const otherAchievements = useMemo(
+    () => ACHIEVEMENTS.filter((a) => a.id !== 'ibm-thinkfest-win' && a.id !== 'sih-2026-internal'),
+    []
+  );
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const handleHeroCopyEmail = async () => {
+    const ok = await copyTextSafe(PROFILE.email);
+    if (ok) {
+      setHeroEmailCopied(true);
+      window.setTimeout(() => setHeroEmailCopied(false), 2200);
+    }
+  };
 
   return (
     <MotionConfig reducedMotion="user">
@@ -91,8 +128,8 @@ export default function App() {
         {/* Desktop-only custom cursor */}
         <CustomCursor />
 
-        {/* Clean 3-zone top navigation bar */}
-        <Navbar />
+        {/* Clean 3-zone top navigation bar with scroll progress & Cmd+K search */}
+        <Navbar onOpenCommand={() => setCommandOpen(true)} />
 
         <main className="relative z-10">
           {/* 1. HERO SECTION */}
@@ -111,8 +148,8 @@ export default function App() {
                 >
                   <p className="text-sm font-semibold text-[#0d9488]">{PROFILE.availability}</p>
 
-                  <h1 className="mt-4 font-display text-5xl font-extrabold tracking-tight text-[#0f172a] sm:text-6xl lg:text-[4.5rem] lg:leading-[1.0]">
-                    {PROFILE.displayName}
+                  <h1 className="mt-4 font-display text-[2.45rem] leading-[1.06] font-extrabold tracking-tight text-[#0f172a] sm:text-5xl lg:text-[3.55rem] lg:leading-[1.04]">
+                    {PROFILE.fullName}
                   </h1>
 
                   <p className="mt-3 font-display text-xl font-bold text-[#2563eb] sm:text-2xl">
@@ -184,6 +221,25 @@ export default function App() {
                       <Code2 className="h-4 w-4" aria-hidden="true" />
                       <span>LeetCode</span>
                     </a>
+                    <button
+                      type="button"
+                      onClick={handleHeroCopyEmail}
+                      data-cursor="button"
+                      aria-label="Copy email address"
+                      className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#cbd5e1] bg-white px-2.5 py-1 text-xs font-semibold text-[#0f172a] hover:border-[#2563eb] hover:text-[#2563eb] active:scale-[0.97] transition-all"
+                    >
+                      {heroEmailCopied ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-[#0d9488]" aria-hidden="true" />
+                          <span className="text-[#0f766e]">Email copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Copy email</span>
+                        </>
+                      )}
+                    </button>
                   </div>
                 </motion.div>
 
@@ -593,7 +649,7 @@ export default function App() {
               </div>
 
               {/* Honors, Achievements & Certifications */}
-              <div className="mt-16">
+              <div id="achievements" className="mt-16 scroll-mt-24">
                 <div className="flex items-center gap-2.5 text-[#0f172a]">
                   <Award className="h-5 w-5 text-[#0d9488]" aria-hidden="true" />
                   <h3 className="font-display text-2xl font-bold">
@@ -601,21 +657,39 @@ export default function App() {
                   </h3>
                 </div>
 
-                <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                  {ACHIEVEMENTS.map((ach, idx) => (
+                {/* Top 2 First-Place Wins */}
+                <div className="mt-6 grid gap-5 md:grid-cols-2">
+                  {topWins.map((ach, idx) => (
                     <article
                       key={ach.id}
-                      className="studio-card flex flex-col justify-between rounded-[12px] p-6 hover:-translate-y-0.5"
+                      className="studio-card relative flex flex-col justify-between overflow-hidden rounded-[12px] p-6 pt-7 hover:-translate-y-0.5"
                     >
+                      <span
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] ${
+                          idx === 0 ? 'bg-[#2563eb]' : 'bg-[#0d9488]'
+                        }`}
+                      />
                       <div>
-                        <p
-                          className={`text-xs font-semibold ${
-                            idx % 2 === 0 ? 'text-[#2563eb]' : 'text-[#0f766e]'
-                          }`}
-                        >
-                          {ach.tag}
-                        </p>
-                        <h4 className="mt-2 font-display text-lg font-bold text-[#0f172a]">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] ${
+                              idx === 0
+                                ? 'bg-[#eff6ff] text-[#2563eb]'
+                                : 'bg-[#f0fdfa] text-[#0d9488]'
+                            }`}
+                          >
+                            <Trophy className="h-4 w-4" aria-hidden="true" />
+                          </span>
+                          <p
+                            className={`text-xs font-semibold ${
+                              idx === 0 ? 'text-[#2563eb]' : 'text-[#0f766e]'
+                            }`}
+                          >
+                            {ach.tag}
+                          </p>
+                        </div>
+                        <h4 className="mt-3 font-display text-xl font-bold text-[#0f172a]">
                           {ach.title}
                         </h4>
                         <p className="mt-2 text-sm leading-relaxed text-[#475569]">{ach.detail}</p>
@@ -634,6 +708,47 @@ export default function App() {
                       )}
                     </article>
                   ))}
+                </div>
+
+                {/* Balanced grid for remaining honors, certs & milestones */}
+                <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                  {otherAchievements.map((ach, idx) => {
+                    const isWideMilestone = ach.id === 'leetcode-400';
+                    return (
+                      <article
+                        key={ach.id}
+                        className={`studio-card flex flex-col justify-between rounded-[12px] p-6 hover:-translate-y-0.5 ${
+                          isWideMilestone ? 'md:col-span-2 lg:col-span-2' : ''
+                        }`}
+                      >
+                        <div>
+                          <p
+                            className={`text-xs font-semibold ${
+                              idx % 2 === 0 ? 'text-[#2563eb]' : 'text-[#0f766e]'
+                            }`}
+                          >
+                            {ach.tag}
+                          </p>
+                          <h4 className="mt-2 font-display text-lg font-bold text-[#0f172a]">
+                            {ach.title}
+                          </h4>
+                          <p className="mt-2 text-sm leading-relaxed text-[#475569]">{ach.detail}</p>
+                        </div>
+                        {ach.url && (
+                          <a
+                            href={ach.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            data-cursor="link"
+                            className="mt-4 inline-flex w-fit items-center gap-1 border-b border-[#cbd5e1] pb-0.5 text-xs font-semibold text-[#0f172a] hover:border-[#2563eb] hover:text-[#2563eb] transition-colors"
+                          >
+                            <span>{ach.urlLabel ?? 'View link'}</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          </a>
+                        )}
+                      </article>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -689,7 +804,13 @@ export default function App() {
         </footer>
 
         <ProjectModal project={activeProject} onClose={() => setActiveProject(null)} />
-        <ChatAssistant />
+        <CommandPalette
+          open={commandOpen}
+          onClose={() => setCommandOpen(false)}
+          onSelectProject={setActiveProject}
+          onOpenChat={() => setChatOpen(true)}
+        />
+        <ChatAssistant open={chatOpen} onOpenChange={setChatOpen} />
       </div>
     </MotionConfig>
   );

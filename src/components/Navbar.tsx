@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ArrowDownToLine, Menu, X } from 'lucide-react';
+import { ArrowDownToLine, Menu, Search, X } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
-import { getActiveSectionId } from '../utils/portfolioLogic';
+import { computeScrollProgress, getActiveSectionId } from '../utils/portfolioLogic';
 
 const NAV_ITEMS = [
   { id: 'about', label: 'About', href: '#about' },
@@ -11,14 +11,26 @@ const NAV_ITEMS = [
   { id: 'contact', label: 'Contact', href: '#contact' },
 ];
 
-export function Navbar() {
+interface NavbarProps {
+  onOpenCommand: () => void;
+}
+
+export function Navbar({ onOpenCommand }: NavbarProps) {
   const [activeId, setActiveId] = useState('home');
   const [scrolled, setScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     const updateNav = () => {
       setScrolled(window.scrollY > 24);
+      setScrollProgress(
+        computeScrollProgress(
+          window.scrollY,
+          document.documentElement.scrollHeight,
+          window.innerHeight
+        )
+      );
       const sectionIds = ['home', ...NAV_ITEMS.map((n) => n.id)];
       const measured = sectionIds
         .map((id) => {
@@ -51,10 +63,20 @@ export function Navbar() {
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${
         scrolled
           ? 'bg-[#f8fafc] border-b border-[#e2e8f0]'
-          : 'bg-[#f8fafc]/90 border-b border-transparent'
+          : 'bg-[#f8fafc]/92 border-b border-transparent'
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-6 lg:px-8">
+      {/* Crisp hairline scroll reading progress bar */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] origin-left"
+        style={{
+          transform: `scaleX(${scrollProgress.toFixed(4)})`,
+          background: 'linear-gradient(90deg, #2563eb 0%, #0d9488 100%)',
+        }}
+      />
+
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:gap-8 sm:px-6 lg:px-8">
         {/* Zone 1: Single-element brand wordmark */}
         <a
           href="#home"
@@ -90,8 +112,32 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Zone 3: Clean product-grade Resume button + mobile drawer toggle */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Zone 3: Quick command search + Resume button + mobile drawer toggle */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenCommand}
+            aria-label="Open quick search command palette"
+            data-cursor="button"
+            className="hidden lg:inline-flex items-center gap-2 rounded-[8px] border border-[#cbd5e1] bg-white px-3 py-2 text-xs font-medium text-[#475569] hover:border-[#94a3b8] hover:text-[#0f172a] active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+          >
+            <Search className="h-3.5 w-3.5 text-[#2563eb]" aria-hidden="true" />
+            <span>Search</span>
+            <kbd className="rounded-[4px] border border-[#e2e8f0] bg-[#f8fafc] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#64748b]">
+              ⌘K
+            </kbd>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenCommand}
+            aria-label="Search portfolio"
+            data-cursor="button"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] border border-[#cbd5e1] bg-white text-[#0f172a] hover:bg-[#f1f5f9] active:scale-[0.97] transition-all lg:hidden"
+          >
+            <Search className="h-4 w-4 text-[#2563eb]" aria-hidden="true" />
+          </button>
+
           <a
             href={PROFILE.resumeUrl}
             download={PROFILE.resumeFileName}
@@ -108,7 +154,7 @@ export function Navbar() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] border border-[#cbd5e1] bg-white text-[#0f172a] md:hidden hover:bg-[#f1f5f9] transition-colors"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] border border-[#cbd5e1] bg-white text-[#0f172a] md:hidden hover:bg-[#f1f5f9] active:scale-[0.97] transition-all"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>

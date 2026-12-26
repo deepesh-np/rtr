@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Eye, Sparkles } from 'lucide-react';
+import { Eye, Hand, Sparkles } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
-import { computeCardTilt, stepSpotlightState, type SpotlightState } from '../utils/portfolioLogic';
+import {
+  computeCardTilt,
+  computeScrubberPoint,
+  stepSpotlightState,
+  type SpotlightState,
+} from '../utils/portfolioLogic';
 
 type ViewMode = 'spotlight' | 'suit' | 'cyberpunk';
 
@@ -19,6 +24,7 @@ export function PortraitReveal() {
   const [primaryFailed, setPrimaryFailed] = useState(false);
   const [secondaryFailed, setSecondaryFailed] = useState(false);
   const [mobileRevealed, setMobileRevealed] = useState(false);
+  const [scrubberValue, setScrubberValue] = useState(0);
 
   const modeRef = useRef<ViewMode>('spotlight');
   const activeRef = useRef(false);
@@ -26,6 +32,14 @@ export function PortraitReveal() {
   const currentRef = useRef<SpotlightState>({ x: 240, y: 220, radius: 0, opacity: 0 });
   const tiltTargetRef = useRef({ rx: 0, ry: 0 });
   const tiltCurrentRef = useRef({ rx: 0, ry: 0 });
+  const touchGestureRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    wasOpen: boolean;
+    moved: boolean;
+  } | null>(null);
+  const suppressNextClickRef = useRef(false);
 
   useEffect(() => {
     modeRef.current = mode;
@@ -36,12 +50,29 @@ export function PortraitReveal() {
       const cy = (rect?.height ?? 480) / 2;
       const fullR = Math.hypot(cx, cy) * 1.15;
       targetRef.current = { x: cx, y: cy, radius: fullR, opacity: 1 };
+      setMobileRevealed(true);
+      setScrubberValue(100);
     } else if (mode === 'suit') {
       activeRef.current = false;
       targetRef.current = { ...targetRef.current, radius: 0, opacity: 0 };
       setMobileRevealed(false);
-    } else if (mode === 'spotlight' && !activeRef.current) {
-      targetRef.current = { ...targetRef.current, radius: 0, opacity: 0 };
+      setScrubberValue(0);
+    } else if (mode === 'spotlight') {
+      if (!activeRef.current) {
+        targetRef.current = { ...targetRef.current, radius: 0, opacity: 0 };
+        setScrubberValue(0);
+      } else {
+        const rect = frameRef.current?.getBoundingClientRect();
+        const cx = (rect?.width ?? 480) * 0.5;
+        const cy = (rect?.height ?? 480) * 0.44;
+        targetRef.current = {
+          x: cx,
+          y: cy,
+          radius: Math.max(108, Math.min(156, (rect?.width ?? 468) * 0.34)),
+          opacity: 1,
+        };
+        setScrubberValue(50);
+      }
     }
   }, [mode]);
 
@@ -117,9 +148,12 @@ export function PortraitReveal() {
     return () => cancelAnimationFrame(rafId);
   }, []);
 
-  const getRadiusForRect = (width: number) => Math.max(96, Math.min(156, width * 0.31));
+  const getRadiusForRect = (width: number, forTouch = false) =>
+    forTouch
+      ? Math.max(94, Math.min(148, width * 0.36))
+      : Math.max(96, Math.min(156, width * 0.31));
 
-  const updatePointerTarget = (clientX: number, clientY: number) => {
+  const updatePointerTarget = (clientX: number, clientY: number, forTouch = false) => {
     const frame = frameRef.current;
     if (!frame) return;
     const rect = frame.getBoundingClientRect();
@@ -128,10 +162,10 @@ export function PortraitReveal() {
 
     if (modeRef.current === 'spotlight') {
       activeRef.current = true;
-      targetRef.current = { x, y, radius: getRadiusForRect(rect.width), opacity: 1 };
+      targetRef.current = { x, y, radius: getRadiusForRect(rect.width, forTouch), opacity: 1 };
     }
 
-    const tilt = computeCardTilt(clientX, clientY, rect, 5);
+    const tilt = computeCardTilt(clientX, clientY, rect, forTouch ? 3.5 : 5);
     tiltTargetRef.current = { rx: tilt.rotateX, ry: tilt.rotateY };
   };
 
@@ -149,12 +183,110 @@ export function PortraitReveal() {
         opacity: currentRef.current.opacity,
       };
     }
-    updatePointerTarget(e.clientX, e.clientY);
+    updatePointerTarget(e.clientX, e.clientY, false);
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'touch') return;
+    if (modeRef.current === 'suit') {
+      setMode('cyberpunk');
+      suppressNextClickRef.current = true;
+      return;
+    }
+    if (modeRef.current === 'cyberpunk') {
+      setMode('suit');
+      suppressNextClickRef.current = true;
+      return;
+    }
+
+    const rect = frameRef.current?.getBoundingClientRect();
+    touchGestureRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      wasOpen: activeRef.current && mobileRevealed,
+      moved: false,
+    };
+
+    if (rect && !activeRef.current) {
+      const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+      const y = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+      currentRef.current = {
+        x,
+        y,
+        radius: Math.max(12, currentRef.current.radius),
+        opacity: currentRef.current.opacity,
+      };
+    }
+    updatePointerTarget(e.clientX, e.clientY, true);
+    setMobileRevealed(true);
+    if (rect && rect.width > 0) {
+      setScrubberValue(Math.round(((e.clientX - rect.left) / rect.width) * 100));
+    }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'touch' && !mobileRevealed) return;
-    updatePointerTarget(e.clientX, e.clientY);
+    if (e.pointerType === 'touch') {
+      const gesture = touchGestureRef.current;
+      if (gesture && gesture.pointerId === e.pointerId) {
+        const dist = Math.hypot(e.clientX - gesture.startX, e.clientY - gesture.startY);
+        if (dist > 6) {
+          gesture.moved = true;
+        }
+      }
+      if (modeRef.current !== 'spotlight') return;
+      updatePointerTarget(e.clientX, e.clientY, true);
+      if (!mobileRevealed) setMobileRevealed(true);
+      const rect = frameRef.current?.getBoundingClientRect();
+      if (rect && rect.width > 0) {
+        setScrubberValue(Math.max(1, Math.min(100, Math.round(((e.clientX - rect.left) / rect.width) * 100))));
+      }
+      return;
+    }
+    updatePointerTarget(e.clientX, e.clientY, false);
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'touch') return;
+    tiltTargetRef.current = { rx: 0, ry: 0 };
+    const gesture = touchGestureRef.current;
+    touchGestureRef.current = null;
+    if (!gesture || modeRef.current !== 'spotlight') return;
+
+    suppressNextClickRef.current = true;
+    window.setTimeout(() => {
+      suppressNextClickRef.current = false;
+    }, 350);
+
+    if (gesture.moved) {
+      // User dragged their finger — leave the spotlight open right where they stopped
+      setMobileRevealed(true);
+      return;
+    }
+
+    if (gesture.wasOpen) {
+      // Second tap closes the spotlight cleanly
+      activeRef.current = false;
+      targetRef.current = { ...targetRef.current, radius: 0, opacity: 0 };
+      setMobileRevealed(false);
+      setScrubberValue(0);
+    } else {
+      // First tap opens the spotlight right where they tapped
+      const rect = frameRef.current?.getBoundingClientRect();
+      if (rect) {
+        const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+        const y = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+        activeRef.current = true;
+        targetRef.current = {
+          x,
+          y,
+          radius: getRadiusForRect(rect.width, true),
+          opacity: 1,
+        };
+        setScrubberValue(Math.max(1, Math.min(100, Math.round((x / Math.max(1, rect.width)) * 100))));
+      }
+      setMobileRevealed(true);
+    }
   };
 
   const handlePointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -163,10 +295,15 @@ export function PortraitReveal() {
     if (modeRef.current === 'spotlight') {
       activeRef.current = false;
       targetRef.current = { ...targetRef.current, radius: 0, opacity: 0 };
+      setScrubberValue(0);
     }
   };
 
   const handleClickToggle = () => {
+    if (suppressNextClickRef.current) {
+      suppressNextClickRef.current = false;
+      return;
+    }
     if (mode === 'suit') {
       setMode('cyberpunk');
       return;
@@ -183,13 +320,40 @@ export function PortraitReveal() {
       targetRef.current = {
         x: rect.width * 0.5,
         y: rect.height * 0.44,
-        radius: Math.max(120, rect.width * 0.42),
+        radius: Math.max(115, rect.width * 0.39),
         opacity: 1,
       };
+      setScrubberValue(50);
     } else {
       activeRef.current = false;
       targetRef.current = { ...targetRef.current, radius: 0, opacity: 0 };
+      setScrubberValue(0);
     }
+  };
+
+  const handleScrubberChange = (rawVal: number) => {
+    setScrubberValue(rawVal);
+    if (modeRef.current !== 'spotlight') {
+      setMode('spotlight');
+    }
+    if (rawVal <= 2) {
+      activeRef.current = false;
+      targetRef.current = { ...targetRef.current, radius: 0, opacity: 0 };
+      setMobileRevealed(false);
+      return;
+    }
+    const rect = frameRef.current?.getBoundingClientRect();
+    const w = rect?.width ?? 360;
+    const h = rect?.height ?? 360;
+    const pt = computeScrubberPoint(rawVal, w, h);
+    activeRef.current = true;
+    setMobileRevealed(true);
+    targetRef.current = {
+      x: pt.x,
+      y: pt.y,
+      radius: getRadiusForRect(w, true),
+      opacity: 1,
+    };
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -200,7 +364,7 @@ export function PortraitReveal() {
   };
 
   return (
-    <div className="flex flex-col items-center lg:items-end gap-5 w-full">
+    <div className="flex flex-col items-center lg:items-end gap-4 w-full">
       <svg className="sr-only" aria-hidden="true" width="0" height="0">
         <defs>
           <filter id="spotlight-warp" x="-20%" y="-20%" width="140%" height="140%">
@@ -232,17 +396,20 @@ export function PortraitReveal() {
           ref={frameRef}
           role="button"
           tabIndex={0}
-          aria-label="Interactive dual-identity portrait. Move cursor over the portrait or press Enter to reveal the cyberpunk anime character."
+          aria-label="Interactive dual-identity portrait. Hover, tap, or drag across the portrait to reveal the cyberpunk anime character."
           data-testid="portrait-reveal"
           data-reveal-mode={mode}
-          data-revealed={String(activeRef.current || mode === 'cyberpunk' || mobileRevealed)}
+          data-revealed={String(mode === 'cyberpunk' || mobileRevealed)}
           data-cursor="reveal"
           onPointerEnter={handlePointerEnter}
+          onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
           onPointerLeave={handlePointerLeave}
           onClick={handleClickToggle}
           onKeyDown={handleKeyDown}
-          className="group relative aspect-square w-full overflow-hidden rounded-[12px] border border-[#cbd5e1] bg-[#1e293b] shadow-[0_24px_50px_-24px_rgba(15,23,42,0.34)] select-none touch-manipulation"
+          className="group relative aspect-square w-full overflow-hidden rounded-[12px] border border-[#cbd5e1] bg-[#1e293b] shadow-[0_24px_50px_-24px_rgba(15,23,42,0.34)] select-none touch-pan-y"
         >
           {/* Base Layer: Professional 3D Portrait in Black Suit */}
           {!primaryFailed ? (
@@ -327,25 +494,61 @@ export function PortraitReveal() {
             }}
           />
 
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between px-5 pb-4 text-xs text-white">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between px-4 pb-3.5 text-xs text-white sm:px-5 sm:pb-4">
             <span className="font-semibold tracking-wide">
               {mode === 'cyberpunk' ? 'Creative Cyberpunk Identity' : 'Professional 3D Identity'}
             </span>
             <span className="flex items-center gap-1.5 text-[#7dd3fc]">
-              {mode === 'cyberpunk' ? <Sparkles className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+              {mode === 'cyberpunk' ? (
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : isTouchDevice && mode === 'spotlight' ? (
+                <Hand className="h-3.5 w-3.5 animate-pulse" aria-hidden="true" />
+              ) : (
+                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
               <span className="font-medium">
                 {mode === 'cyberpunk'
                   ? 'Pinned'
                   : mode === 'suit'
                     ? 'Locked'
                     : isTouchDevice
-                      ? 'Tap to reveal'
-                      : 'Hover to reveal'}
+                      ? mobileRevealed
+                        ? 'Drag or tap again'
+                        : 'Tap or drag to reveal'
+                      : 'Hover or drag'}
               </span>
             </span>
           </div>
         </div>
       </div>
+
+      {/* Interactive Spotlight Scrubber (effortless mobile & desktop lens sweep) */}
+      {mode === 'spotlight' && (
+        <div className="flex w-full max-w-[468px] items-center gap-3 rounded-[8px] border border-[#e2e8f0] bg-white px-3.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <label
+            htmlFor="portrait-spotlight-scrubber"
+            className="shrink-0 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#475569]"
+          >
+            Lens
+          </label>
+          <input
+            id="portrait-spotlight-scrubber"
+            type="range"
+            min={0}
+            max={100}
+            value={scrubberValue}
+            aria-label="Slide to sweep the cyberpunk spotlight across the portrait"
+            onChange={(e) => handleScrubberChange(Number(e.target.value))}
+            className="spotlight-scrubber h-1.5 w-full cursor-pointer appearance-none rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/45 focus-visible:ring-offset-2"
+            style={{
+              background: `linear-gradient(to right, #2563eb 0%, #0d9488 ${scrubberValue}%, #e2e8f0 ${scrubberValue}%, #e2e8f0 100%)`,
+            }}
+          />
+          <span className="w-9 shrink-0 text-right font-mono text-[11px] font-semibold tabular-nums text-[#2563eb]">
+            {scrubberValue}%
+          </span>
+        </div>
+      )}
 
       {/* Clean segmented mode selector */}
       <div
@@ -368,7 +571,7 @@ export function PortraitReveal() {
               onClick={() => setMode(item.id)}
               aria-pressed={isActive}
               data-cursor="button"
-              className={`relative flex-1 whitespace-nowrap rounded-[6px] px-3 py-2 text-xs font-semibold tracking-wide transition-colors ${
+              className={`relative flex-1 whitespace-nowrap rounded-[6px] px-3 py-2 text-xs font-semibold tracking-wide transition-colors active:scale-[0.98] ${
                 isActive ? 'text-white' : 'text-[#475569] hover:text-[#0f172a]'
               }`}
             >

@@ -70,6 +70,24 @@ export function buildMailtoUrl(values: ContactFormValues, toEmail: string): stri
   return `mailto:${toEmail}?${params.toString().replace(/\+/g, '%20')}`;
 }
 
+export function buildGmailComposeUrl(values: ContactFormValues, toEmail: string): string {
+  const subjectText = values.subject.trim() || `Portfolio Inquiry from ${values.name.trim()}`;
+  const bodyLines = [
+    values.message.trim(),
+    '',
+    `— ${values.name.trim()}`,
+    `Reply to: ${values.email.trim()}`,
+  ];
+  const params = new URLSearchParams({
+    view: 'cm',
+    fs: '1',
+    to: toEmail,
+    su: subjectText,
+    body: bodyLines.join('\n'),
+  });
+  return `https://mail.google.com/mail/?${params.toString()}`;
+}
+
 export function damp(current: number, target: number, lambda: number, dt: number): number {
   const clampedDt = Math.max(0, Math.min(dt, 0.1));
   return current + (target - current) * (1 - Math.exp(-lambda * clampedDt));
@@ -186,3 +204,43 @@ export function formatContactDraft(values: ContactFormValues, toEmail: string): 
   ].join('\n');
 }
 
+export interface CommandSearchItem {
+  id: string;
+  label: string;
+  description: string;
+  group: string;
+  keywords: string[];
+}
+
+export function filterCommandItems<T extends CommandSearchItem>(items: T[], query: string): T[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return items;
+  const tokens = q.split(/\s+/).filter(Boolean);
+  return items.filter((item) => {
+    const haystack = [item.label, item.description, item.group, ...item.keywords]
+      .join(' ')
+      .toLowerCase();
+    return tokens.every((token) => haystack.includes(token));
+  });
+}
+
+export function computeScrollProgress(
+  scrollY: number,
+  scrollHeight: number,
+  viewportHeight: number
+): number {
+  const maxScroll = scrollHeight - viewportHeight;
+  if (maxScroll <= 0) return 0;
+  return Math.max(0, Math.min(1, scrollY / maxScroll));
+}
+
+export function computeScrubberPoint(
+  percent: number,
+  width: number,
+  height: number
+): { x: number; y: number } {
+  const t = Math.max(0, Math.min(1, percent / 100));
+  const x = width * (0.12 + t * 0.76);
+  const y = height * (0.48 - Math.sin(t * Math.PI) * 0.14);
+  return { x, y };
+}

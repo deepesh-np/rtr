@@ -57,7 +57,7 @@ export function ProjectCard({ project, onSelect }: ProjectCardProps) {
         type="button"
         onClick={() => onSelect(project)}
         data-cursor="project"
-        className="relative flex flex-1 flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] rounded-[8px]"
+        className="relative flex flex-1 flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] rounded-[8px] active:scale-[0.985] transition-transform"
       >
         <ProjectPreview type={project.previewType} accent={project.accent} />
 

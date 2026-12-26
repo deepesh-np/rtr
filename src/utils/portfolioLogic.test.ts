@@ -3,9 +3,13 @@ import assert from 'node:assert/strict';
 import { PROJECTS } from '../data/portfolio';
 import {
   buildChatPromptInput,
+  buildGmailComposeUrl,
   buildMailtoUrl,
   computeCardTilt,
+  computeScrollProgress,
+  computeScrubberPoint,
   damp,
+  filterCommandItems,
   filterProjects,
   formatContactDraft,
   getActiveSectionId,
@@ -149,3 +153,47 @@ test('formatContactDraft includes headers and message body', () => {
   assert.ok(draft.includes('From: Rohan Mehta <rohan@acme.io>'));
   assert.ok(draft.includes('We have an opening for a MERN engineer.'));
 });
+
+test('buildGmailComposeUrl constructs a valid Gmail compose link', () => {
+  const url = buildGmailComposeUrl(
+    {
+      name: 'Ananya Sen',
+      email: 'ananya@tech.io',
+      subject: 'Frontend Role',
+      message: 'Hi Deepesh, let us connect this week.',
+    },
+    'nrndpsh@gmail.com'
+  );
+  assert.ok(url.startsWith('https://mail.google.com/mail/?'));
+  assert.ok(url.includes('view=cm'));
+  assert.ok(url.includes('to=nrndpsh%40gmail.com'));
+  assert.ok(url.includes('Frontend'));
+});
+
+test('filterCommandItems matches multi-token queries across label, group, and keywords', () => {
+  const items = [
+    { id: '1', label: 'CopyForge', description: 'AI copy generator', group: 'Projects', keywords: ['groq', 'mern'] },
+    { id: '2', label: 'SIH 2026 Internal', description: '1st Place', group: 'Navigate', keywords: ['hackathon', 'award'] },
+    { id: '3', label: 'Resume PDF', description: 'Download CV', group: 'Quick Actions', keywords: ['pdf'] },
+  ];
+  assert.equal(filterCommandItems(items, '').length, 3);
+  assert.equal(filterCommandItems(items, 'groq mern')[0].id, '1');
+  assert.equal(filterCommandItems(items, 'sih 2026')[0].id, '2');
+  assert.equal(filterCommandItems(items, 'nonexistent').length, 0);
+});
+
+test('computeScrollProgress clamps safely between 0 and 1', () => {
+  assert.equal(computeScrollProgress(0, 900, 900), 0);
+  assert.equal(computeScrollProgress(-100, 2000, 900), 0);
+  assert.equal(computeScrollProgress(550, 2000, 900), 0.5);
+  assert.equal(computeScrollProgress(5000, 2000, 900), 1);
+});
+
+test('computeScrubberPoint sweeps smoothly along an eye-level arc', () => {
+  const left = computeScrubberPoint(0, 400, 400);
+  const mid = computeScrubberPoint(50, 400, 400);
+  const right = computeScrubberPoint(100, 400, 400);
+  assert.ok(left.x < mid.x && mid.x < right.x);
+  assert.ok(mid.y < left.y && mid.y < right.y);
+});
+

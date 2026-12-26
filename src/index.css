@@ -210,3 +210,46 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #2563eb;
 }
+
+/* Custom sleek portrait spotlight scrubber slider */
+.spotlight-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #0f172a;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
+}
+
+.spotlight-scrubber::-webkit-slider-thumb:hover,
+.spotlight-scrubber:active::-webkit-slider-thumb {
+  background: #2563eb;
+  transform: scale(1.12);
+}
+
+.spotlight-scrubber::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #0f172a;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
+}
+
+.spotlight-scrubber::-moz-range-thumb:hover,
+.spotlight-scrubber:active::-moz-range-thumb {
+  background: #2563eb;
+  transform: scale(1.12);
+}
+
+/* Keep crisp mobile tactile feedback on primary CTAs */
+.btn-studio-primary:active,
+.btn-studio-secondary:active,
+.btn-studio-teal:active {
+  transform: scale(0.98);
+}
+

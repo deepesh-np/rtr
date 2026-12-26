@@ -13,7 +13,9 @@ import {
   Send,
 } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
+import { copyTextSafe } from '../utils/clipboard';
 import {
+  buildGmailComposeUrl,
   buildMailtoUrl,
   formatContactDraft,
   validateContactForm,
@@ -21,40 +23,22 @@ import {
   type ContactFormValues,
 } from '../utils/portfolioLogic';
 
-async function copyTextSafe(text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    // Fall back to execCommand below for restricted iframe contexts
-  }
+const STORAGE_KEY = 'deepesh_portfolio_inquiries';
 
-  try {
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.setAttribute('readonly', '');
-    textarea.style.position = 'fixed';
-    textarea.style.top = '-9999px';
-    textarea.style.opacity = '0';
-    document.body.appendChild(textarea);
-    textarea.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(textarea);
-    return ok;
-  } catch {
-    return false;
-  }
+function generateReferenceId(): string {
+  const random = Math.floor(0x100000 + Math.random() * 0xefffff)
+    .toString(16)
+    .toUpperCase();
+  return `INQ-${random}`;
 }
 
 interface SubmittedReceipt {
   id: string;
   mailto: string;
+  gmailUrl: string;
   draft: string;
   name: string;
-  emailDelivered: boolean;
-  serverMessage: string;
+  subject: string;
 }
 
 export function ContactSection() {
@@ -65,8 +49,6 @@ export function ContactSection() {
     message: '',
   });
   const [errors, setErrors] = useState<ContactFormErrors>({});
-  const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<SubmittedReceipt | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedDraft, setCopiedDraft] = useState(false);
@@ -88,57 +70,46 @@ export function ContactSection() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmitError(null);
-
     const validation = validateContactForm(values);
     setErrors(validation);
     if (Object.keys(validation).length > 0) return;
 
+    const id = generateReferenceId();
     const mailto = buildMailtoUrl(values, PROFILE.email);
+    const gmailUrl = buildGmailComposeUrl(values, PROFILE.email);
     const draft = formatContactDraft(values, PROFILE.email);
+    const subject = values.subject.trim() || `Portfolio Inquiry from ${values.name.trim()}`;
 
-    setSubmitting(true);
     try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values),
-      });
-
-      const data = (await response.json().catch(() => ({}))) as {
-        id?: string;
-        emailDelivered?: boolean;
-        message?: string;
-        error?: string;
-        fieldErrors?: ContactFormErrors;
-      };
-
-      if (!response.ok) {
-        if (data.fieldErrors) setErrors(data.fieldErrors);
-        setSubmitError(data.error || 'Could not submit your message. Please try again.');
-        return;
-      }
-
-      setSubmitted({
-        id: data.id || 'RECORDED',
-        mailto,
-        draft,
-        name: values.name.trim(),
-        emailDelivered: Boolean(data.emailDelivered),
-        serverMessage:
-          data.message ||
-          `Your message has been saved. You can also open your email client below to reach ${PROFILE.email} directly.`,
-      });
-      setValues({ name: '', email: '', subject: '', message: '' });
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      const existing = raw ? (JSON.parse(raw) as unknown[]) : [];
+      const next = [
+        {
+          id,
+          createdAt: new Date().toISOString(),
+          name: values.name.trim(),
+          email: values.email.trim(),
+          subject,
+          message: values.message.trim(),
+        },
+        ...(Array.isArray(existing) ? existing : []),
+      ].slice(0, 20);
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     } catch {
-      setSubmitError(
-        `Unable to reach the server right now. You can copy ${PROFILE.email} on the left or try submitting again.`
-      );
-    } finally {
-      setSubmitting(false);
+      // Static draft still works even if localStorage is blocked
     }
+
+    setSubmitted({
+      id,
+      mailto,
+      gmailUrl,
+      draft,
+      name: values.name.trim(),
+      subject,
+    });
+    setValues({ name: '', email: '', subject: '', message: '' });
   };
 
   return (
@@ -242,29 +213,39 @@ export function ContactSection() {
             </div>
           </div>
 
-          {/* Right column: crisp slate inquiry form */}
+          {/* Right column: crisp static inquiry form */}
           <div className="lg:col-span-7">
-            <div className="h-full rounded-[12px] border border-[#e2e8f0] bg-[#f8fafc] p-6 shadow-[0_14px_34px_-24px_rgba(15,23,42,0.16)] sm:p-9">
+            <div className="h-full rounded-[12px] border border-[#e2e8f0] bg-[#f8fafc]/95 p-6 shadow-[0_14px_34px_-24px_rgba(15,23,42,0.16)] sm:p-9">
               {submitted ? (
                 <div className="space-y-4 py-6" role="status">
                   <div className="inline-flex h-12 w-12 items-center justify-center rounded-[10px] bg-[#0d9488] text-white">
                     <Check className="h-5 w-5" />
                   </div>
                   <h3 className="font-display text-2xl font-bold text-[#0f172a]">
-                    {submitted.emailDelivered
-                      ? `Message sent to ${PROFILE.displayName}`
-                      : `Message received — Ref ${submitted.id}`}
+                    Draft ready — Ref {submitted.id}
                   </h3>
                   <p className="text-sm leading-relaxed text-[#334155]">
-                    Thank you, {submitted.name}. {submitted.serverMessage}
+                    Thank you, {submitted.name}. Your draft for{' '}
+                    <span className="font-semibold text-[#0f172a]">{submitted.subject}</span> is saved locally in your browser. Choose how you&apos;d like to send it to{' '}
+                    <span className="font-mono font-semibold text-[#2563eb]">{PROFILE.email}</span>:
                   </p>
                   <div className="flex flex-wrap gap-3 pt-2">
                     <a
-                      href={submitted.mailto}
+                      href={submitted.gmailUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       data-cursor="button"
                       className="btn-studio-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold"
                     >
-                      <span>Open Email Client</span>
+                      <span>Open in Gmail</span>
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                    <a
+                      href={submitted.mailto}
+                      data-cursor="button"
+                      className="btn-studio-teal inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold"
+                    >
+                      <span>Email App</span>
                       <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </a>
                     <button
@@ -280,23 +261,14 @@ export function ContactSection() {
                       type="button"
                       onClick={() => setSubmitted(null)}
                       data-cursor="button"
-                      className="btn-studio-secondary px-5 py-2.5 text-sm font-semibold"
+                      className="btn-studio-secondary px-4 py-2.5 text-sm font-semibold"
                     >
-                      Send Another Message
+                      New Message
                     </button>
                   </div>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} noValidate className="space-y-5">
-                  {submitError && (
-                    <div
-                      role="alert"
-                      className="rounded-[8px] border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-xs font-medium text-[#991b1b]"
-                    >
-                      {submitError}
-                    </div>
-                  )}
-
                   <div className="grid gap-5 sm:grid-cols-2">
                     <div>
                       <label htmlFor="contact-name" className="block text-xs font-semibold text-[#0f172a]">
@@ -390,16 +362,15 @@ export function ContactSection() {
 
                   <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
                     <p className="text-xs font-medium text-[#475569]">
-                      Sends straight through the portfolio server with email-app backup.
+                      100% static — prepares a draft with Gmail, email app, and copy options.
                     </p>
                     <button
                       type="submit"
-                      disabled={submitting}
                       data-cursor="button"
-                      className="btn-studio-primary inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold disabled:opacity-60 disabled:pointer-events-none"
+                      className="btn-studio-primary inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold"
                     >
                       <Send className="h-4 w-4" aria-hidden="true" />
-                      <span>{submitting ? 'Sending…' : 'Send Message'}</span>
+                      <span>Prepare Message</span>
                     </button>
                   </div>
                 </form>
