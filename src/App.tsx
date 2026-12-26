@@ -350,7 +350,7 @@ export default function App() {
           </section>
 
           {/* 3. SKILLS SECTION */}
-          <section id="skills" className="border-t border-[#e2e8f0] bg-white/90 py-24 lg:py-28">
+          <section id="skills" className="border-t border-[#e2e8f0]/80 bg-white/46 py-24 lg:py-28">
             <div className="mx-auto max-w-6xl px-6 lg:px-8">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
@@ -484,7 +484,7 @@ export default function App() {
           {/* 5. EXPERIENCE, EDUCATION & ACHIEVEMENTS — Light Cool Slate Chapter */}
           <section
             id="education"
-            className="relative border-t border-[#e2e8f0] bg-[#f1f5f9] py-24 text-[#0f172a] lg:py-28"
+            className="relative border-t border-[#e2e8f0]/80 bg-[#eef2f6]/48 py-24 text-[#0f172a] lg:py-28"
           >
             <div className="mx-auto max-w-6xl px-6 lg:px-8">
               <motion.div
@@ -644,7 +644,7 @@ export default function App() {
         </main>
 
         {/* Crisp slate footer */}
-        <footer className="relative z-10 border-t border-[#e2e8f0] bg-white py-10">
+        <footer className="relative z-10 border-t border-[#e2e8f0] bg-white/88 py-10">
           <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 text-xs font-medium text-[#475569] sm:flex-row lg:px-8">
             <p>© {new Date().getFullYear()} {PROFILE.fullName} · {PROFILE.brand}</p>
             <div className="flex items-center gap-6">

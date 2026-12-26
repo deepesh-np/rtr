@@ -142,7 +142,7 @@ export function ContactSection() {
   };
 
   return (
-    <section id="contact" className="relative z-10 border-t border-[#e2e8f0] bg-white py-24 lg:py-28">
+    <section id="contact" className="relative z-10 border-t border-[#e2e8f0]/80 bg-white/46 py-24 lg:py-28">
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-stretch">
           {/* Executive Deep Slate contact card */}
