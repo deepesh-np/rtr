@@ -1,0 +1,266 @@
+================================================================================
+DEEPESH NARAYAN PRASAD — PORTFOLIO WEBSITE INFORMATION
+================================================================================
+Source: deepesh-s-digital-studio (https://github.com/deepesh-np)
+
+--------------------------------------------------------------------------------
+1. SITE METADATA & IDENTITY
+--------------------------------------------------------------------------------
+Site Brand: deepesh.dev
+Page Title: Deepesh Narayan Prasad — Full-Stack Engineer | MERN & AI/ML
+Meta Description: Portfolio of Deepesh Narayan Prasad — full-stack MERN engineer with AIDL specialization. Hackathon winner building scalable APIs, real-time systems, and LLM-integrated apps.
+Name: Deepesh Narayan Prasad
+Job Title: Full-Stack Engineer (Full-Stack & Distributed Systems Engineer)
+Status: Ex-Intern · Available for SDE roles (Open to SDE Roles)
+Location: Jamshedpur, India (IST / UTC+05:30) — Available for remote, hybrid, or relocation
+Email: nrndpsh@gmail.com
+Phone: +91-8538952817
+GitHub: https://github.com/deepesh-np
+LinkedIn: https://linkedin.com/in/deepesh-np
+LeetCode: https://leetcode.com/u/deepesh-np
+Resume File: /resume.pdf (Download name: Deepesh_Narayan_Prasad_Resume.pdf)
+
+--------------------------------------------------------------------------------
+2. HERO SECTION
+--------------------------------------------------------------------------------
+Headline:
+  Hi, I'm Deepesh.
+  Building products. Solving problems. Engineering experiences.
+
+Summary:
+  Full-stack engineer specializing in MERN backends, WebRTC media pipelines, and LLM integrations. Former intern at Tata Steel with proven optimization skills and hackathon success.
+
+Key Badges:
+  - MERN Stack
+  - WebRTC
+  - AI/ML
+  - DSA Java
+
+--------------------------------------------------------------------------------
+3. ABOUT ME
+--------------------------------------------------------------------------------
+Overview:
+  I'm a software engineer building production-grade systems at the intersection of MERN stacks, real-time media pipelines, and AI integrations. My work focuses on performance optimization, zero-downtime deployments, and scalable architecture design.
+
+Core Highlights:
+  1. MERN Backed Development
+     Built high-throughput REST APIs, real-time WebSocket services, and optimized MongoDB schemas for production-scale applications.
+  2. Enterprise Optimization
+     At Tata Steel: +35% telemetry ingestion speed, 40% reduction in DOM overhead, zero downtime deployments.
+  3. Competitive Hacker
+     IBM ThinkFest 1st Place Winner among 500+ teams. Built AI-powered e-commerce copy generation at scale.
+  4. Algorithmic Expertise
+     400+ LeetCode Java solutions (250 Medium, 50 Hard). Expert in DP, Graphs, BFS/DFS, and Binary Search.
+
+--------------------------------------------------------------------------------
+4. EDUCATION & COURSEWORK
+--------------------------------------------------------------------------------
+1. Bachelor of Computer Applications — AI & Deep Learning Specialization
+   - Institution: Arka Jain University · Jamshedpur, India
+   - Duration: 2024 — 2027
+   - CGPA: 9.6 / 10
+   - Core Computer Science Coursework:
+     * Data Structures & Algorithms
+     * Object-Oriented Design (Java)
+     * Relational DBMS & SQL
+     * Operating Systems
+     * Computer Networks
+     * Cryptography & Network Security
+     * Artificial Intelligence & Deep Learning
+
+2. Class XII (ISC Board)
+   - Institution: RVS Academy · Jamshedpur, India
+   - Year: 2023
+   - Score: 88%
+
+3. Class X (ICSE Board)
+   - Institution: RVS Academy · Jamshedpur, India
+   - Year: 2021
+   - Score: 92%
+
+--------------------------------------------------------------------------------
+5. TECHNICAL SKILLS
+--------------------------------------------------------------------------------
+From Skills Section:
+  - Languages: Java, JavaScript, TypeScript, Python, SQL
+  - Frontend & Web: React, Node.js, Express, WebRTC, Socket.io
+  - Databases: MongoDB, PostgreSQL, Redis
+  - DevOps & Tools: Docker, Git/GitHub, AWS, Render, BullMQ
+  - AI/ML: Groq, LLaMA, RAG, FAISS, HuggingFace
+  - Computer Science: DSA, Systems, Networks, DBMS, Optimization
+
+Extended Technical Stack (from Portfolio Assistant Knowledge Base):
+  - Languages: Java, JavaScript (ES6+), TypeScript, Python, C++, SQL
+  - Frameworks & Web: React.js, Node.js, Express.js, WebRTC, Socket.io, RESTful APIs, Fastify, .NET, Tailwind CSS, Recharts
+  - Databases & Tools: PostgreSQL & SQL (relational), MySQL, MongoDB, Redis, Docker, Git/GitHub Actions (CI/CD), AWS, Postman, Render, Cloudflare Tunnel, BullMQ
+  - Core CS & Practices: Object-Oriented Design, Operating Systems, Data Structures, Algorithm Design & Complexity Analysis, Distributed & Multi-Tiered Systems, Optimization (Dynamic Programming), Agile
+  - AI/ML: Groq API, LLaMA 3.3 70B, LLaMA 4 Scout, Gemini API, RAG Pipelines, FAISS, HuggingFace, DeepSeek-R1
+
+--------------------------------------------------------------------------------
+6. PROFESSIONAL EXPERIENCE
+--------------------------------------------------------------------------------
+1. Software Development Intern — Tata Steel
+   - Location: Jamshedpur, India
+   - Period: Jun 2026 – Jul 2026
+   - Focus: Enterprise Telemetry
+   - Key Contributions:
+     * Engineered performance optimizations for a mission-critical .NET shopfloor telemetry dashboard, accelerating real-time data ingestion cycles by 35% for 50+ concurrent operators.
+     * Refactored high-frequency telemetry visualization components, trimming DOM re-render overhead by 40% and eliminating UI freezes during peak production loads.
+     * Collaborated with senior systems engineers to diagnose ambiguous, undefined live telemetry bottlenecks across a multi-tiered .NET system, adhering to high-availability enterprise benchmarks.
+   - Skills: .NET, C#, Real-Time Telemetry, Performance Tuning, Shopfloor Systems
+
+2. Quality Assurance Intern — CodeCarrot
+   - Location: Remote / Hybrid
+   - Period: Jan 2025 – Apr 2025
+   - Focus: Test Automation & CI/CD
+   - Key Contributions:
+     * Architected structured regression and integration test suites across multi-tiered web services, cutting post-release bug escape rates by 28%.
+     * Built an automated GitHub Actions CI validation pipeline for open-source repository LogChimp, eliminating ~15 hours/month of manual testing overhead.
+     * Partnered with core backend engineers in an agile team to triage critical race conditions in multi-service architectures, elevating automated test coverage by ~40%.
+   - Skills: Test Automation, GitHub Actions, Regression Testing, LogChimp, CI/CD
+   - Certificate: /certificates/codecarrot-internship.png
+   - LinkedIn Post: https://www.linkedin.com/posts/deepesh-np_internship-startuplife-softwareengineering-activity-7404560445224804352-djh8
+
+--------------------------------------------------------------------------------
+7. PROJECTS
+--------------------------------------------------------------------------------
+(Note: The first 4 projects are featured on the main page; all 9 are defined in the portfolio data.)
+
+1. CopyForge — AI E-Commerce Copy Generator [Featured]
+   - Categories: AI, Full-Stack, Hackathon
+   - Achievement: IBM ThinkFest 2026 — National Winner (1st Place)
+   - Description: Automated high-throughput e-commerce copy generation engine on the MERN stack with intelligent dual-LLM fallback routing.
+   - Tech Stack: MERN, Groq API, LLaMA 3.3 70B, LLaMA 4 Scout, MongoDB, JWT, Recharts
+   - GitHub: https://github.com/deepesh-np/thinkfest_final
+   - LinkedIn: https://www.linkedin.com/posts/deepesh-np_ibmthinkfest2026-hackathonwinner-generativeai-activity-7443720348266647552-vnrB
+   - Impact:
+     * Awarded 1st Place Nationally out of 500+ teams for architecting an automated high-throughput e-commerce copy generation engine on the MERN stack.
+     * Designed an intelligent dual-LLM fallback routing system (LLaMA 3.3 70B → LLaMA 4 Scout) via Groq API, maintaining 99.8% request uptime against upstream rate limits.
+     * Engineered batch generation pipelines using MongoDB aggregation pipelines and token-bucket throttling, accelerating 100+ product catalog processing speed by 4.5x (<12s).
+
+2. ParkIQ — Campus Parking & Payment Platform [Featured]
+   - Categories: Full-Stack, Backend, Hackathon
+   - Achievement: Local Hackathon Winner · IBM ThinkFest Finalist
+   - Description: Real-time campus parking and slot reservation system with atomic MongoDB concurrency control and Razorpay payments.
+   - Tech Stack: MERN, Razorpay, Socket.io, Cron, MongoDB, Gemini API
+   - GitHub: https://github.com/deepesh-np/think_Fest
+   - Live URL: https://think-fest-1.onrender.com/
+   - Impact:
+     * Built a real-time slot reservation backend handling concurrent slot locking with atomic MongoDB transitions, eliminating double-booking race conditions across 100% of test transactions.
+     * Integrated Razorpay payment gateway with server-side SHA-256 HMAC signature verification, handling automated billing across 15-minute intervals with zero payment state discrepancies.
+     * Designed a background cron reconciliation daemon purging unconfirmed reservations after 15 minutes, reclaiming 95% of abandoned parking inventory in real time.
+
+3. Apna Video Call — P2P Video Engine [Featured]
+   - Categories: Full-Stack, Backend
+   - Description: Low-latency peer-to-peer multi-party video conferencing engine with room pooling, asynchronous signaling, and stream optimization.
+   - Tech Stack: WebRTC, Socket.io, React, Node.js, STUN Servers
+   - GitHub: https://github.com/deepesh-np
+   - Impact:
+     * Architected a peer-to-peer multi-party video conferencing engine leveraging WebRTC mesh topology and Google STUN servers, achieving sub-180ms media transmission latency.
+     * Built an asynchronous Socket.io signaling service managing room pooling, ICE candidate routing, and peer discovery for up to 8 concurrent users per room with <15ms dispatch latency.
+     * Implemented client-side media stream track isolation and screen-share renegotiation, reducing browser CPU and bandwidth consumption by ~35% during audio/screen-only modes.
+
+4. AMIAP [Featured]
+   - Categories: AI, Full-Stack, Hackathon
+   - Achievement: HackHorizon 2026 — 3rd Place
+   - Description: Affordable Medicine Intelligence and Access Platform — prescription scanning and pharmacy discovery.
+   - Tech Stack: React, Node.js, MongoDB, Groq Vision, React-Leaflet, Razorpay, JWT
+   - GitHub: https://github.com/deepesh-np/hackhorizon2
+   - LinkedIn: https://www.linkedin.com/posts/deepesh-np_hackhorizon2k26-healthtech-aiforgood-activity-7451492279296638976-nPn0
+   - Impact:
+     * Groq Vision OCR extracts medicine names, dosage, and frequency from prescriptions with automated structuring.
+     * Multi-role architecture (User, Vendor, Admin) with RBAC and JWT auth.
+     * Geolocation pharmacy discovery via React-Leaflet, integrated Razorpay checkout.
+
+5. Blog RAG API
+   - Categories: AI, Backend
+   - Description: Retrieval-augmented Q&A API over a blog corpus using vector search and LLM grounding.
+   - Tech Stack: Node.js, FAISS, HuggingFace, Groq API, Express
+   - GitHub: https://github.com/deepesh-np
+   - Impact:
+     * Chunked ingestion pipeline with embedding cache.
+     * FAISS vector store for sub-100ms similarity search.
+     * Grounded responses with source citation.
+
+6. Zerodha Clone
+   - Categories: Full-Stack
+   - Description: Full-stack stockbroker dashboard clone with auth, holdings, orders, and watchlists.
+   - Tech Stack: React, Node.js, Express, MongoDB, JWT
+   - GitHub: https://github.com/deepesh-np
+   - Impact:
+     * Modular monorepo across landing, dashboard, and API.
+     * JWT auth with HTTP-only cookies and protected routes.
+     * Reusable charts and portfolio state management.
+
+7. Wanderlust
+   - Categories: Full-Stack, Backend
+   - Description: Travel listings platform with reviews, image uploads, and map-based discovery.
+   - Tech Stack: Node.js, Express, MongoDB, EJS, Cloudinary
+   - GitHub: https://github.com/deepesh-np
+   - Impact:
+     * Session-based auth with Passport and flash messaging.
+     * Cloudinary image uploads and validation middleware.
+     * MVC architecture with server-rendered templates.
+
+8. DSA Practice — Java
+   - Categories: DSA
+   - Description: Curated solutions, patterns, and complexity analysis from 400+ LeetCode problems solved in Java (250+ Medium, 50+ Hard).
+   - Tech Stack: Java, DSA, OOP, Dynamic Programming
+   - GitHub: https://github.com/deepesh-np
+   - Live / Profile: https://leetcode.com/u/deepesh-np
+   - Impact:
+     * 400+ LeetCode problems solved in Java (250+ Medium, 50+ Hard) with rigorous complexity analysis.
+     * Demonstrated algorithm design & optimization across Dynamic Programming (55), Graphs/Trees (80+ BFS/DFS), Monotonic Stacks, and Binary Search.
+     * Clean Java implementations with space-time complexity benchmarks and reusable algorithmic patterns.
+
+9. Quizzy
+   - Categories: AI, Full-Stack
+   - Description: AI-powered adaptive study platform — upload PDFs or paste notes to generate quizzes, flashcards, and smart revision sessions with spaced repetition.
+   - Tech Stack: React 19, Vite, Tailwind CSS, Node.js, Express 5, MongoDB, DeepSeek-R1, HuggingFace, JWT
+   - GitHub: https://github.com/deepesh-np/code_300
+   - Live URL: https://github.com/deepesh-np/code_300
+   - Impact:
+     * DeepSeek-R1 via HuggingFace generates MCQs with explanations, topic tags, and difficulty levels.
+     * Spaced repetition engine schedules weak-area drills at increasing intervals for long-term retention.
+     * Performance dashboard with accuracy tracking, streak stats, and topic-level heatmap.
+
+--------------------------------------------------------------------------------
+8. HONORS, ACHIEVEMENTS & CERTIFICATIONS
+--------------------------------------------------------------------------------
+1. IBM ThinkFest 2026 — National Winner (1st Place)
+   - Tag: 1st Place · National Winner
+   - Detail: CopyForge — AI E-Commerce Copy Generation Platform (Rank 1 out of 500+ teams across India)
+   - Certificate: /certificates/ibm-thinkfest-winner.pdf
+
+2. HackHorizon 2K26 — 3rd Place
+   - Tag: 3rd Place · National Hackathon
+   - Detail: AMIAP — Affordable Medicine Intelligence and Access Platform with Groq Vision OCR & Razorpay
+   - Certificate: /certificates/hackhorizon-3rd.pdf
+
+3. Alpha DSA with Java — Completion Certificate
+   - Tag: Certified Course
+   - Detail: Apna College — Rigorous Data Structures & Algorithms, Object-Oriented Design, & Dynamic Programming
+   - Certificate: /certificates/apna-college-dsa.pdf
+
+4. IBM ThinkFest — National Finalist
+   - Tag: Finalist
+   - Detail: ParkIQ — Smart Campus Parking & Payment Platform with atomic concurrency control and Razorpay
+
+5. LeetCode 400+ Problems Solved in Java
+   - Tag: Profile Milestone
+   - Detail: Consistent problem solver across DP (55+), Graphs/Trees (80+ BFS/DFS), Monotonic Stacks, and Binary Search (250+ Medium, 50+ Hard)
+   - Profile URL: https://leetcode.com/u/deepesh-np
+
+--------------------------------------------------------------------------------
+9. CONTACT & AVAILABILITY
+--------------------------------------------------------------------------------
+Headline: Let's build something remarkable.
+Message: I'm actively interviewing for Software Engineer and Developer roles. Whether you have an opportunity or just want to chat systems design, my inbox is open.
+Direct Email: nrndpsh@gmail.com
+Phone: +91-8538952817
+Location: Jamshedpur, India (Available for remote & relocation; IST / UTC+05:30)
+Availability: Immediately available for SDE internships or software engineering positions (remote, hybrid, or relocation across India and internationally).
+Social Links:
+  - LinkedIn: https://linkedin.com/in/deepesh-np
+  - GitHub: https://github.com/deepesh-np
+  - LeetCode: https://leetcode.com/u/deepesh-np
